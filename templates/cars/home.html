@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-section text-center py-5 mb-5 rounded-4 bg-white shadow-sm border border-light">
+    <h1 class="display-4 fw-bold text-dark mb-3">Trouvez votre prochaine <span class="text-primary">liberté</span></h1>
+    <p class="lead text-secondary mb-4">Réservez un véhicule de prestige ou utilitaire en moins de 3 minutes.</p>
+    
+    <div class="container">
+        <form method="GET" class="row g-2 justify-content-center bg-light p-3 rounded-pill shadow-sm mx-auto border" style="max-width: 900px;">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-primary"></i></span>
+                    <input type="text" name="q" class="form-control border-0 bg-transparent" placeholder="Marque, modèle ou mot-clé...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-0"><i class="bi bi-funnel text-primary"></i></span>
+                    <select name="categorie" class="form-select border-0 bg-transparent fw-semibold">
+                        <option value="">Toutes les catégories</option>
+                        <option value="CITADINE">🚗 Citadines</option>
+                        <option value="SUV">🏔️ SUV & 4x4</option>
+                        <option value="BERLINE">💼 Berlines</option>
+                        <option value="UTILITAIRE">📦 Utilitaires</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100 rounded-pill py-2 fw-bold">
+                    Trouver une voiture
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for vehicule in vehicules %}
+    <div class="col-md-4">
+        <div class="card card-custom h-100 border-0 shadow-sm bg-white">
+            <div class="position-relative overflow-hidden" style="height: 220px;">
+                <img src="{{ vehicule.image.url }}" class="card-img-top w-100 h-100" alt="{{ vehicule.modele }}" style="object-fit: cover;">
+                <span class="position-absolute top-0 end-0 m-3 badge bg-white text-primary shadow-sm px-3 py-2 rounded-pill fw-bold">
+                    {{ vehicule.get_categorie_display }}
+                </span>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="fw-bold mb-0">{{ vehicule.marque }} <span class="text-secondary fw-normal">{{ vehicule.modele }}</span></h5>
+                </div>
+                
+                <div class="d-flex gap-3 text-muted small mb-4">
+                    <span><i class="bi bi-fuel-pump-fill text-primary"></i> {{ vehicule.carburant }}</span>
+                    <span><i class="bi bi-gear-wide-connected text-primary"></i> {{ vehicule.boite_vitesse }}</span>
+                    <span><i class="bi bi-people-fill text-primary"></i> {{ vehicule.nb_places }} places</span>
+                </div>
+                
+                <div class="d-flex align-items-center justify-content-between pt-3 border-top">
+                    <div>
+                        <span class="h4 fw-bold text-dark mb-0">{{ vehicule.prix_journalier }}</span>
+                        <small class="text-muted small">FCFA/jour</small>
+                    </div>
+                    <a href="{% url 'vehicule_detail' vehicule.id %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold btn-sm">
+                        Voir l'offre
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-emoji-frown display-1 text-light"></i>
+        <h3 class="text-muted mt-3">Désolé, aucun véhicule ne correspond à votre recherche.</h3>
+        <a href="{% url 'home' %}" class="btn btn-link">Réinitialiser les filtres</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

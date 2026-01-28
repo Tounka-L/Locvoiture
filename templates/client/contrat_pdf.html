@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Helvetica', 'Arial', sans-serif; color: #222; font-size: 11pt; line-height: 1.4; }
+        
+        /* Header */
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 3px solid #2563eb; padding-bottom: 15px; }
+        .header h1 { color: #2563eb; font-size: 24pt; margin: 0; text-transform: uppercase; }
+        .header p { margin: 5px 0 0; color: #64748b; font-weight: bold; }
+
+        .section { margin-top: 25px; }
+        .title { 
+            font-size: 13pt; 
+            font-weight: bold; 
+            background: #f1f5f9; 
+            padding: 8px 12px; 
+            border-left: 5px solid #2563eb;
+            margin-bottom: 10px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th { background-color: #f8fafc; color: #475569; width: 35%; font-weight: bold; }
+        th, td { text-align: left; padding: 10px; border: 1px solid #e2e8f0; }
+
+        /* Signature area */
+        .signature-container { margin-top: 50px; }
+        .signature-box { width: 45%; display: inline-block; vertical-align: top; }
+        .signature-line { margin-top: 60px; border-top: 1px solid #000; width: 80%; }
+
+        .footer { 
+            position: fixed; 
+            bottom: 0; 
+            width: 100%; 
+            font-size: 9pt; 
+            text-align: center; 
+            color: #94a3b8; 
+            border-top: 1px solid #e2e8f0; 
+            padding-top: 10px;
+        }
+        .text-important { color: #2563eb; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>CONTRAT DE LOCATION</h1>
+        <p>Référence : #RES-{{ reservation.id|stringformat:"05d" }}</p>
+    </div>
+
+    <div class="section">
+        <div class="title">I. INFORMATIONS DU LOCATAIRE</div>
+        <table>
+            <tr>
+                <th>Nom complet :</th>
+                <td>{{ reservation.client.get_full_name|default:reservation.client.username }}</td>
+            </tr>
+            <tr>
+                <th>Email :</th>
+                <td>{{ reservation.client.email }}</td>
+            </tr>
+            <tr>
+                <th>Téléphone :</th>
+                <td><span class="text-important">{{ reservation.client.profile.telephone|default:"Non renseigné" }}</span></td>
+            </tr>
+            <tr>
+                <th>Numéro de Permis :</th>
+                <td>{{ reservation.client.profile.num_permis|default:"À vérifier sur place" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="title">II. DÉTAILS DU VÉHICULE</div>
+        <table>
+            <tr>
+                <th>Marque / Modèle :</th>
+                <td>{{ reservation.vehicule.marque }} {{ reservation.vehicule.modele }}</td>
+            </tr>
+            <tr>
+                <th>Immatriculation :</th>
+                <td><strong>{{ reservation.vehicule.immatriculation }}</strong></td>
+            </tr>
+            <tr>
+                <th>Catégorie / Carburant :</th>
+                <td>{{ reservation.vehicule.get_categorie_display }} / {{ reservation.vehicule.carburant }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="title">III. PÉRIODE ET RÈGLEMENT</div>
+        <table>
+            <tr>
+                <th>Prise en charge :</th>
+                <td>{{ reservation.date_debut|date:"d F Y" }} à {{ reservation.date_debut|date:"H:i" }}</td>
+            </tr>
+            <tr>
+                <th>Restitution prévue :</th>
+                <td>{{ reservation.date_fin|date:"d F Y" }} à {{ reservation.date_fin|date:"H:i" }}</td>
+            </tr>
+            <tr>
+                <th>Statut du paiement :</th>
+                <td>{{ reservation.get_statut_display }}</td>
+            </tr>
+            <tr>
+                <th>MONTANT TOTAL :</th>
+                <td class="text-important" style="font-size: 14pt;">{{ reservation.prix_total }} FCFA</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="signature-container">
+        <div class="signature-box">
+            <strong>Le Locataire</strong><br>
+            <small>(Lu et approuvé)</small>
+            <div class="signature-line"></div>
+        </div>
+        <div class="signature-box" style="text-align: right; float: right;">
+            <strong>L'Agence LocVoiture</strong><br>
+            <small>(Cachet et Signature)</small>
+            <div class="signature-line" style="margin-left: 20%;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        LocVoiture S.A.R.L - Plateforme de Gestion Automobile Numérique<br>
+        Document généré le {% now "d/m/Y" %} à {% now "H:i" %} par {{ user.username }}
+    </div>
+</body>
+</html>

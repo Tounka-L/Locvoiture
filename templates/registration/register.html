@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card-header bg-primary py-4 text-center border-0">
+                <i class="bi bi-person-plus-fill text-white display-4"></i>
+                <h3 class="text-white fw-bold mb-0 mt-2">Inscription Client</h3>
+                <p class="text-white-50 small mb-0">Rejoignez LocVoiture pour vos prochaines escapades</p>
+            </div>
+            
+            <div class="card-body p-4 p-md-5 bg-white">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        {{ form|crispy }}
+                    </div>
+
+                    <div class="alert alert-light border-0 small py-3 mb-4">
+                        <i class="bi bi-shield-lock-fill text-primary me-2"></i>
+                        Vos données sont protégées et conformes au RGPD.
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-pill shadow-sm transition-all">
+                        Créer mon compte <i class="bi bi-check-circle-fill ms-1"></i>
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <p class="text-secondary small mb-0">
+                        Déjà inscrit ? 
+                        <a href="{% url 'login' %}" class="fw-bold text-primary text-decoration-none">Connectez-vous ici</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4 mb-5">
+            <a href="{% url 'home' %}" class="text-secondary text-decoration-none small">
+                <i class="bi bi-arrow-left me-1"></i> Retour au catalogue
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Cohérence avec la page login */
+    .form-control {
+        border-radius: 8px;
+        padding: 0.6rem 1rem;
+        border: 1px solid #e2e8f0;
+    }
+    .form-control:focus {
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        border-color: var(--primary-color);
+    }
+    .help-text {
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    }
+</style>
+{% endblock %}

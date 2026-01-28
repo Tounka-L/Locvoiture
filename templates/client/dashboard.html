@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Bienvenue, {{ user.first_name|default:user.username }} 👋</h2>
+        <p class="text-secondary mb-0">Gérez vos réservations et vos documents officiels.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'update_profile' %}" class="text-decoration-none bg-white border rounded-pill px-3 py-2 d-flex align-items-center shadow-sm text-dark hover-shadow">
+            <i class="bi bi-telephone text-primary me-2"></i>
+            <span class="small fw-bold">{{ user.profile.telephone|default:"Tel. manquant" }}</span>
+        </a>
+        <a href="{% url 'home' %}" class="btn btn-primary shadow-sm rounded-pill">
+            <i class="bi bi-plus-lg me-2"></i>Nouvelle Réservation
+        </a>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 rounded-4 bg-white h-100">
+            <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-primary-subtle p-3 rounded-4 me-3">
+                    <i class="bi bi-calendar-range text-primary h4 mb-0"></i>
+                </div>
+                <div>
+                    <h6 class="text-secondary small mb-1">Total Réservations</h6>
+                    <h3 class="fw-bold mb-0">{{ reservations.count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+     <div class="card border-0 shadow-sm p-3 rounded-4 bg-white h-100">
+        <div class="d-flex align-items-center">
+            <div class="flex-shrink-0 bg-warning-subtle p-3 rounded-4 me-3">
+                <i class="bi bi-hourglass-split text-warning h4 mb-0"></i>
+            </div>
+            <div>
+                <h6 class="text-secondary small mb-1">En attente</h6>
+                <h3 class="fw-bold mb-0">
+                    {{ reservations.count }}
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3 rounded-4 bg-white h-100">
+            <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-info-subtle p-3 rounded-4 me-3">
+                    <i class="bi bi-card-checklist text-info h4 mb-0"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <h6 class="text-secondary small mb-1">Permis enregistré</h6>
+                    <h6 class="fw-bold mb-0 text-truncate">
+                        {{ user.profile.num_permis|default:"Non renseigné" }}
+                    </h6>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden">
+    <div class="card-header bg-white py-4 border-bottom">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold mb-0">Historique des locations</h5>
+            <span class="badge bg-light text-dark border rounded-pill fw-normal">Dernières activités</span>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light text-secondary small text-uppercase fw-bold">
+                    <tr>
+                        <th class="ps-4 py-3">Véhicule</th>
+                        <th class="py-3">Période</th>
+                        <th class="py-3 text-center">Statut</th>
+                        <th class="py-3">Montant</th>
+                        <th class="py-3 text-end pe-4">Documents</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    {% for res in reservations %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                {% if res.vehicule.image %}
+                                <img src="{{ res.vehicule.image.url }}" class="rounded-3 shadow-sm me-3" style="width: 70px; height: 45px; object-fit: cover;">
+                                {% else %}
+                                <div class="rounded-3 bg-light me-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 45px;">
+                                    <i class="bi bi-car-front text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="fw-bold text-dark">{{ res.vehicule.marque }}</div>
+                                    <div class="text-secondary small">{{ res.vehicule.modele }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="small fw-medium text-dark">
+                                <i class="bi bi-calendar-event me-2 text-primary"></i>{{ res.date_debut|date:"d M Y" }}
+                            </div>
+                            <div class="small text-secondary">
+                                <i class="bi bi-arrow-right me-2 opacity-50"></i>{{ res.date_fin|date:"d M Y" }}
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            {% if res.statut == 'ATTENTE' %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill">En attente</span>
+                            {% elif res.statut == 'CONFIRMEE' %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill">Confirmée</span>
+                            {% elif res.statut == 'EN_COURS' %}
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill">En cours</span>
+                            {% elif res.statut == 'TERMINEE' %}
+                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2 rounded-pill">Terminée</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 rounded-pill">Annulée</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="fw-bold text-dark">{{ res.prix_total }} FCFA</span>
+                        </td>
+                        <td class="text-end pe-4">
+                            {% if res.statut == 'CONFIRMEE' or res.statut == 'TERMINEE' or res.statut == 'EN_COURS' %}
+                                <a href="{% url 'telecharger_contrat' res.id %}" class="btn btn-sm btn-outline-danger rounded-pill shadow-sm">
+                                    <i class="bi bi-file-earmark-pdf-fill me-1"></i> Contrat
+                                </a>
+                            {% else %}
+                                <span class="text-muted small italic">Indisponible</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <i class="bi bi-car-front display-4 text-light d-block mb-3"></i>
+                            <p class="text-secondary">Aucune réservation trouvée.</p>
+                            <a href="{% url 'home' %}" class="btn btn-sm btn-outline-primary rounded-pill">Parcourir les véhicules</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+        transform: translateY(-1px);
+        transition: all 0.2s ease;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-transparent p-0">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none text-secondary">Catalogue</a></li>
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none text-secondary">{{ vehicule.get_categorie_display }}</a></li>
+            <li class="breadcrumb-item active fw-bold text-dark" aria-current="page">{{ vehicule.marque }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <div class="position-relative shadow-lg rounded-4 overflow-hidden bg-white">
+                <img src="{{ vehicule.image.url }}" class="img-fluid w-100" alt="{{ vehicule.modele }}" style="min-height: 400px; object-fit: cover;">
+                <div class="position-absolute bottom-0 start-0 w-100 p-4 bg-gradient-dark text-white" style="background: linear-gradient(transparent, rgba(0,0,0,0.7));">
+                    <span class="badge bg-primary px-3 py-2 rounded-pill mb-2">Disponible immédiatement</span>
+                </div>
+            </div>
+            
+            <div class="mt-4 p-4 bg-white rounded-4 shadow-sm">
+                <h5 class="fw-bold mb-3">À propos de ce véhicule</h5>
+                <p class="text-secondary">Ce modèle {{ vehicule.modele }} allie confort et performance pour tous vos déplacements. Inspecté rigoureusement, il vous garantit une sécurité optimale et une conduite fluide.</p>
+                <div class="d-flex gap-3 mt-3">
+                    <div class="badge bg-light text-dark border p-2 fw-normal"><i class="bi bi-shield-check text-success me-1"></i> Assurance incluse</div>
+                    <div class="badge bg-light text-dark border p-2 fw-normal"><i class="bi bi-ev-station text-success me-1"></i> Plein fait</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="sticky-top" style="top: 100px;">
+                <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm border border-light">
+                    <h1 class="display-6 fw-bold mb-1">{{ vehicule.marque }}</h1>
+                    <p class="h3 text-secondary fw-light mb-4">{{ vehicule.modele }}</p>
+
+                    <div class="mb-4 py-3 border-top border-bottom">
+                        <span class="display-5 fw-bold text-primary">{{ vehicule.prix_journalier }}</span>
+                        <span class="text-secondary fw-medium">FCFA / jour</span>
+                    </div>
+
+                    <div class="row g-3 mb-5">
+                        <div class="col-4 text-center">
+                            <div class="p-3 border rounded-3 bg-light-subtle">
+                                <i class="bi bi-fuel-pump-fill h4 text-primary d-block mb-1"></i>
+                                <small class="text-muted d-block">Énergie</small>
+                                <span class="fw-semibold small">{{ vehicule.carburant }}</span>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="p-3 border rounded-3 bg-light-subtle">
+                                <i class="bi bi-gear-wide-connected h4 text-primary d-block mb-1"></i>
+                                <small class="text-muted d-block">Boite</small>
+                                <span class="fw-semibold small">{{ vehicule.boite_vitesse }}</span>
+                            </div>
+                        </div>
+                        <div class="col-4 text-center">
+                            <div class="p-3 border rounded-3 bg-light-subtle">
+                                <i class="bi bi-people-fill h4 text-primary d-block mb-1"></i>
+                                <small class="text-muted d-block">Places</small>
+                                <span class="fw-semibold small">{{ vehicule.nb_places }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-3">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'reservation_creer' %}?vehicule={{ vehicule.id }}" class="btn btn-primary btn-lg rounded-pill py-3 fw-bold shadow">
+                                <i class="bi bi-calendar-check me-2"></i>Réserver ce véhicule
+                            </a>
+                        {% else %}
+                            <div class="text-center p-3 border border-warning border-dashed rounded-3 bg-warning-subtle">
+                                <p class="small text-warning-emphasis fw-medium mb-2">Connectez-vous pour voir les tarifs membres</p>
+                                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-dark btn-sm rounded-pill px-4">Connexion</a>
+                            </div>
+                        {% endif %}
+                        <p class="text-center text-muted small mt-2">
+                            <i class="bi bi-info-circle me-1"></i> Annulation gratuite jusqu'à 24h avant.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
